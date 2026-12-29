@@ -24,3 +24,5 @@ curl -v http://localhost:9080/echo-provider
 docker build -t nacos-provider-demo:v1 . 
 
 docker run -d -e "NACOS_SERVER=${NACOS_SERVER}" -p 9080:9080 nacos-provider-demo:v1
+
+构建
