@@ -1,5 +1,5 @@
 # ===== 第一阶段：编译打包 =====
-FROM maven:3.8-openjdk-8 AS builder
+FROM registry.cn-hangzhou.aliyuncs.com/acs/maven:3.8-openjdk-8 AS builder
 WORKDIR /build
 COPY . .
 RUN mvn clean package -DskipTests
