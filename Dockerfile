@@ -1,6 +1,6 @@
-FROM registry.access.redhat.com/ubi8/ubi:latest
+FROM registry.cn-hangzhou.aliyuncs.com/acs/sample:latest
 
-RUN microdnf install -y java-1.8.0-openjdk-devel maven && microdnf clean all
+RUN yum install -y java-1.8.0-openjdk-devel maven && yum clean all
 
 WORKDIR /build
 COPY pom.xml .
