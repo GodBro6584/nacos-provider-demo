@@ -1,6 +1,4 @@
-FROM registry.cn-hangzhou.aliyuncs.com/acs/sample:latest
-
-RUN yum install -y java-1.8.0-openjdk-devel maven && yum clean all
+FROM maven:3.8-openjdk-8
 
 WORKDIR /build
 COPY pom.xml .
@@ -12,7 +10,7 @@ RUN mkdir -p /root/.m2 && \
 RUN mvn clean package -DskipTests -B
 
 WORKDIR /app
-RUN cp /build/target/nacos-provider-demo-1.0-SNAPSHOT.jar app.jar
+RUN cp /build/target/*.jar app.jar
 
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
