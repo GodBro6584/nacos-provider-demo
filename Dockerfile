@@ -1,4 +1,4 @@
-FROM registry.cn-hangzhou.aliyuncs.com/acs/maven:3.8-openjdk-8
+FROM maven:3.8-openjdk-8
 
 WORKDIR /build
 COPY pom.xml .
