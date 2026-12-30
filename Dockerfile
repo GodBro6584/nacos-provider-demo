@@ -1,24 +1,20 @@
-FROM registry.access.redhat.com/ubi8/openjdk-8:latest
+FROM registry.access.redhat.com/ubi8/ubi:latest
+
+# 安装 JDK8 + Maven + curl（全部通过 microdnf）
+RUN microdnf install -y java-1.8.0-openjdk-devel maven && microdnf clean all
 
 WORKDIR /build
-
-# 安装 curl、gzip、tar（使用 microdnf）
-RUN microdnf install -y curl gzip tar && microdnf clean all
-
-# 复制 pom.xml 和源码
 COPY pom.xml .
 COPY src ./src
 
-# 下载并安装 Maven
-RUN curl -o /tmp/maven.tar.gz https://mirrors.tuna.tsinghua.edu.cn/apache/maven/maven-3/3.8.8/binaries/apache-maven-3.8.8-bin.tar.gz && \
-    tar -xzf /tmp/maven.tar.gz -C /opt && \
-    export PATH=/opt/apache-maven-3.8.8/bin:$PATH && \
-    mvn clean package -DskipTests -B
+# 配置阿里云 Maven 镜像源，加速依赖下载
+RUN mkdir -p /root/.m2 && \
+    echo '<settings><mirrors><mirror><id>aliyun</id><mirrorOf>central</mirrorOf><url>https://maven.aliyun.com/repository/central</url></mirror></mirrors></settings>' > /root/.m2/settings.xml
 
-# 复制到运行目录
-RUN mkdir -p /app && \
-    cp target/nacos-provider-demo-1.0-SNAPSHOT.jar /app/app.jar
+RUN mvn clean package -DskipTests -B
 
 WORKDIR /app
+COPY --from=0 /build/target/nacos-provider-demo-1.0-SNAPSHOT.jar app.jar
+
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
