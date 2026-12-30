@@ -1,18 +1,21 @@
-# ===== 第一阶段：用 Maven 构建 jar =====
-FROM registry.cn-hangzhou.aliyuncs.com/acs/maven:3.8-openjdk-8 AS builder
-
-WORKDIR /build
-COPY pom.xml .
-RUN mvn dependency:go-offline -B
-
-COPY src ./src
-RUN mvn clean package -DskipTests -B
-
-# ===== 第二阶段：运行 =====
 FROM registry.access.redhat.com/ubi8/openjdk-8:latest
 
-WORKDIR /app
-COPY --from=builder /build/target/nacos-provider-demo-1.0-SNAPSHOT.jar app.jar
+WORKDIR /build
 
+# 复制 pom.xml 和源码
+COPY pom.xml .
+COPY src ./src
+
+# 下载并安装 Maven（使用国内镜像源）
+RUN curl -o /tmp/maven.tar.gz https://mirrors.tuna.tsinghua.edu.cn/apache/maven/maven-3/3.8.8/binaries/apache-maven-3.8.8-bin.tar.gz && \
+    tar -xzf /tmp/maven.tar.gz -C /opt && \
+    export PATH=/opt/apache-maven-3.8.8/bin:$PATH && \
+    mvn clean package -DskipTests -B
+
+# 复制到运行目录
+RUN mkdir -p /app && \
+    cp target/nacos-provider-demo-1.0-SNAPSHOT.jar /app/app.jar
+
+WORKDIR /app
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
