@@ -1,5 +1,5 @@
 # ===== 第一阶段：用 Maven 构建 jar =====
-FROM maven:3.8-openjdk-8 AS builder
+FROM registry.cn-hangzhou.aliyuncs.com/acs/maven:3.8-openjdk-8 AS builder
 
 WORKDIR /build
 COPY pom.xml .
