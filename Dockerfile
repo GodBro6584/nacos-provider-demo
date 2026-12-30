@@ -2,6 +2,9 @@ FROM registry.access.redhat.com/ubi8/openjdk-8:latest
 
 WORKDIR /build
 
+# 安装 curl、gzip、tar
+RUN yum install -y curl gzip tar && yum clean all
+
 # 复制 pom.xml 和源码
 COPY pom.xml .
 COPY src ./src
